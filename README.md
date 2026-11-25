@@ -1,0 +1,24 @@
+# Mandi Pulse: Farm Price & Risk Platform
+
+End-to-end data platform on Indian mandi (agricultural market) prices.
+One project, five role deliverables:
+
+| Role | Folder | Deliverable |
+|---|---|---|
+| Data Engineer | `ingestion/` | Raw tables, event streams, freshness SLAs |
+| Analytics Engineer | `dbt_project/` | Tested marts, metric definitions |
+| Data Analyst | `analysis/` | Dashboard + decision memo |
+| Data Scientist | `ml/` | Forecast model + evaluation report |
+| ML Engineer | `serving/` | API, monitoring, retraining |
+
+## Local infrastructure
+Postgres 16 (warehouse) and Silo (S3-compatible object store, a community
+fork of MinIO) run via Docker Compose. MinIO stopped publishing images,
+so Silo replaces it with the same ports and environment variables.
+
+    cp .env.example .env
+    docker compose up -d
+    python scripts/verify_step1.py
+
+## Status
+- [x] Step 1: environment, Postgres, object store
