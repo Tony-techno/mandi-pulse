@@ -26,3 +26,4 @@ so Silo replaces it with the same ports and environment variables.
 - [x] Step 3: Data Engineer ingestion: extractor, raw Parquet, extract ledger, resumable backfill, freshness check
       (733 days of Madhya Pradesh, 26 Nov 2024 to 28 Nov 2026, 1,121,653 rows, 0 gaps)
 - [x] Step 4: raw layer loaded into Postgres (raw.agmarknet_prices, 1,121,653 rows, matches ledger)
+- [x] Step 5-6a: dbt project + staging model (typed columns, zeros to NULL, quality flags)
