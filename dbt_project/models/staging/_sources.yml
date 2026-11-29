@@ -1,0 +1,8 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    tables:
+      - name: agmarknet_prices
+        description: "Agmarknet daily mandi prices exactly as extracted. All values are text. Append-only, one row per record per extract file."

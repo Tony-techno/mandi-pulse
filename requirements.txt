@@ -4,3 +4,5 @@ boto3
 requests
 pandas
 pyarrow
+dbt-core==1.12.7
+dbt-postgres==1.11.0
