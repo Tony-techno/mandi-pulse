@@ -8,3 +8,4 @@ data/*
 target/
 logs/
 *.parquet
+logs_*.txt
