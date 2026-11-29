@@ -9,3 +9,4 @@ target/
 logs/
 *.parquet
 logs_*.txt
+dbt_project/.user.yml
