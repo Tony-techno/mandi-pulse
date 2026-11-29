@@ -22,3 +22,6 @@ so Silo replaces it with the same ports and environment variables.
 
 ## Status
 - [x] Step 1: environment, Postgres, object store
+- [x] Step 2: API verified (resource ID, User-Agent fix, schema, no arrivals column)
+- [x] Step 3: Data Engineer ingestion: extractor, raw Parquet, extract ledger, resumable backfill, freshness check
+      (733 days of Madhya Pradesh, 26 Nov 2024 to 28 Nov 2026, 1,121,653 rows, 0 gaps)
