@@ -21,3 +21,4 @@ models:
 
 vars:
   extreme_price_threshold: 500000
+  large_gap_threshold: 0.5

@@ -1,0 +1,31 @@
+version: 2
+
+models:
+  - name: dim_commodity
+    description: "One row per Agmarknet commodity code. The code is the key, names vary over time. canonical_name is the most recent name among names covering at least 5% of that code's rows."
+    columns:
+      - name: commodity_code
+        data_tests: [unique, not_null]
+      - name: canonical_name
+        data_tests: [not_null]
+      - name: display_name
+        data_tests: [unique, not_null]
+
+  - name: fct_daily_prices
+    description: "One row per day, market, commodity code, variety and grade. Multiple source reports for the same key are collapsed to the median price. n_reports, has_conflict and price_gap_pct record what was collapsed. Quality flags are carried through, nothing is dropped."
+    columns:
+      - name: arrival_date
+        data_tests: [not_null]
+      - name: market
+        data_tests: [not_null]
+      - name: district
+        data_tests: [not_null]
+      - name: commodity_code
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_commodity')
+                field: commodity_code
+      - name: n_reports
+        data_tests: [not_null]

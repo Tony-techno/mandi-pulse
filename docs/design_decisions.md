@@ -14,3 +14,19 @@
    n_reports, has_conflict and price_gap_pct. Extreme gaps get flagged.
 5. No arrivals/quantity column exists in this source, so metrics use price
    spread, markets reporting per day, and modal-vs-min/max measures.
+
+## Analytics layer (verified on the full 1.12M-row history)
+6. The key uses commodity_code, never the name. 25 codes carry several names, mostly
+   spacing variants or renames over time (code 49 had 3 names, 40 days with 2 at once).
+   dim_commodity picks the latest name among names covering at least 5% of the code's rows.
+7. Zero prices are missing values (30 rows), converted to NULL and flagged, never dropped.
+   Extreme prices (above 500,000, 6 rows) are flagged, not removed.
+8. fct_daily_prices collapses repeated reports to the median. For pairs (98% of collapsed
+   keys) that equals the mean. n_reports, has_conflict, price_gap_pct and flag_large_gap
+   (gap above 50%, 2,235 keys) record what happened.
+9. Kutki (codes 415 and 426) stays separate: both appear in the same market on the same day
+   with different prices. Nigella (424 and 445) is an open question: the codes co-occur in
+   545 market-days with similar prices, so they could be one product. Not merged.
+10. Open: the lowercase "kutki" rows have prices about 14x the capitalised rows (likely a
+    unit or entry error). The share of rows sharing a key jumped from 0.8% (Nov 2025) to 27%
+    (Dec 2025), so n_reports is not comparable across that date.
