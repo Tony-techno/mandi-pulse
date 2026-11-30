@@ -30,3 +30,21 @@
 10. Open: the lowercase "kutki" rows have prices about 14x the capitalised rows (likely a
     unit or entry error). The share of rows sharing a key jumped from 0.8% (Nov 2025) to 27%
     (Dec 2025), so n_reports is not comparable across that date.
+
+## Market identity (verified 30 Nov 2026)
+11. A trailing " APMC" in market names is a rename, not a different market. Old spelling:
+    26 Nov 2024 to 4 Nov 2025, new spelling from 1 Nov 2025, 3 to 35 days of overlap
+    (314 markets). Only the trailing suffix is stripped: Indore(F&V) and Indore are
+    different markets and stay separate.
+12. 20 markets changed district label between 1 Aug and 8 Sep 2026 (for example Itarsi:
+    Hoshangabad to Narmadapuram). During overlaps the same records appear under both
+    labels (98-99% with identical modal prices). District is therefore not in the fact key.
+    dim_market stores the latest label.
+13. fct_daily_prices key: (date, market_clean, commodity_code, variety, grade).
+    n_source_rows counts raw rows (conserved, tested). n_reports counts distinct price
+    reports. Multi-report keys concentrate in grain APMC markets (15-33%) and are rare in
+    fruit and vegetable markets (0.1-0.4%), so the cause is market-level reporting practice.
+    The data has no lot id or quantity, so we can't say which of lots, revisions or double
+    entry produces them.
+14. Several source changes line up around 1 Nov 2025: commodity spelling changes, market
+    renames, and the jump in shared-key rows. The cause is unknown.

@@ -11,15 +11,26 @@ models:
       - name: display_name
         data_tests: [unique, not_null]
 
+  - name: dim_market
+    description: "One row per market after removing a trailing ' APMC'. The source renamed markets and districts over time, so current_district is the most recently reported district. n_name_spellings and n_district_labels show how many labels were merged."
+    columns:
+      - name: market
+        data_tests: [unique, not_null]
+      - name: current_district
+        data_tests: [not_null]
+
   - name: fct_daily_prices
-    description: "One row per day, market, commodity code, variety and grade. Multiple source reports for the same key are collapsed to the median price. n_reports, has_conflict and price_gap_pct record what was collapsed. Quality flags are carried through, nothing is dropped."
+    description: "One row per day, market, commodity code, variety and grade. Identical copies of a record are counted once in n_reports (n_source_rows keeps the raw count). Different reports for the same key are collapsed to the median, and has_conflict, price_gap_pct and flag_large_gap record the disagreement. Quality flags are carried through, nothing is dropped."
     columns:
       - name: arrival_date
         data_tests: [not_null]
       - name: market
-        data_tests: [not_null]
-      - name: district
-        data_tests: [not_null]
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_market')
+                field: market
       - name: commodity_code
         data_tests:
           - not_null
