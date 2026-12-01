@@ -23,3 +23,5 @@ vars:
   extreme_price_threshold: 500000
   large_gap_threshold: 0.5
   source_change_date: '2025-11-01'
+  min_markets_for_metric: 5
+  min_days_for_modeling: 500

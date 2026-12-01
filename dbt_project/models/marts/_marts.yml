@@ -46,3 +46,30 @@ models:
     columns:
       - name: date_day
         data_tests: [unique, not_null]
+
+  - name: fct_commodity_day
+    description: "One row per day, commodity code, variety and grade. median_modal_price is the median across markets of each market's modal price. p10 to p90 describe the spread across markets. n_markets is how many markets reported. is_reliable is true when n_markets reaches the min_markets_for_metric variable. price_spread_ratio is (p75 - p25) / median. Which markets report on a given day still affects the median a little, so compare series using is_reliable days."
+    columns:
+      - name: arrival_date
+        data_tests: [not_null]
+      - name: commodity_code
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_commodity')
+                field: commodity_code
+      - name: median_modal_price
+        data_tests: [not_null]
+      - name: n_markets
+        data_tests: [not_null]
+
+  - name: dim_commodity_series
+    description: "One reference series per commodity code: the variety and grade with the most reliable days. is_modelable is true when that series has at least min_days_for_modeling reliable days. This list is the scope for forecasting."
+    columns:
+      - name: commodity_code
+        data_tests: [unique, not_null]
+      - name: reference_variety
+        data_tests: [not_null]
+      - name: reference_grade
+        data_tests: [not_null]
