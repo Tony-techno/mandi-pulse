@@ -73,3 +73,13 @@ models:
         data_tests: [not_null]
       - name: reference_grade
         data_tests: [not_null]
+
+  - name: fct_market_pair_gaps
+    description: "One row per commodity and pair of markets in the same current district, for the smooth modelable reference series. median_gap_pct is the median daily difference as a fraction of market_b's price (market_a is alphabetically first). share_a_higher is the share of shared days market_a was priced higher. is_analysed means at least min_shared_days_for_pair shared days. is_persistent means one market was higher on at least persistent_direction_share of shared days."
+    columns:
+      - name: commodity_code
+        data_tests: [not_null]
+      - name: market_a
+        data_tests: [not_null]
+      - name: market_b
+        data_tests: [not_null]

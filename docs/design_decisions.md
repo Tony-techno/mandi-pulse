@@ -75,3 +75,11 @@
     (Green Peas is at 2.02%). The tier describes the reference series only.
     Result: 13 smooth, 1 moderate, 4 volatile among the 18 modelable series. 137 of 179
     commodities are insufficient.
+
+## Dashboard layer (1 Dec 2026)
+21. Pair-gap logic lives in the dbt model fct_market_pair_gaps (tested), not in Metabase
+    questions. It reproduces the memo: 4,111 pairs, 1,359 analysed (100+ shared days),
+    141 persistent (one market higher on 80%+ of days). Thresholds are dbt variables.
+22. Metabase connects as metabase_ro: SELECT on the marts schema only, read-only sessions,
+    no access to raw. Grants are in infra/postgres/migrations/003_readonly_grants.sql and must
+    be re-run if the marts schema is ever dropped and recreated.

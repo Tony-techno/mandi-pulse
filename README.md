@@ -31,3 +31,4 @@ so Silo replaces it with the same ports and environment variables.
       fct_daily_prices, fct_commodity_day, dim_commodity_series (34 data tests, all passing)
 - [x] Step 7: full rebuild of staging and marts from raw is reproducible (4 models, identical checksums, 41 of 41 dbt steps pass)
 - [x] Step 8: Data Analyst: same-district price gap analysis and decision memo (queries in scripts/sql)
+- [x] Step 9a-c: Metabase running (1.5 GB cap), read-only user, fct_market_pair_gaps model reproduces memo numbers
