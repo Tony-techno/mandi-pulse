@@ -48,3 +48,14 @@
     entry produces them.
 14. Several source changes line up around 1 Nov 2025: commodity spelling changes, market
     renames, and the jump in shared-key rows. The cause is unknown.
+
+## Series quality (checked 1 Dec 2026, 18 modelable reference series)
+15. 17 of 18 series have no gap longer than 11 days without a reliable price. Cotton has a
+    96-day gap (cause not yet checked).
+16. 12 series are smooth (at most 5 day-to-day moves above 20%, most have none).
+    Coriander (leaves), Onion, Garlic and Paddy move a lot (Coriander up to 648% in a day).
+    Cause not yet established: real volatility, unit or entry mixing, or changes in which
+    markets report. A fixed-panel test follows.
+17. The commodity named "buttery" (code 416) has 11,160 rows in 166 markets with stable
+    prices. It behaves like real data, but I could not identify the product from this data,
+    so its name is unverified.
