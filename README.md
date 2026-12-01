@@ -27,3 +27,5 @@ so Silo replaces it with the same ports and environment variables.
       (733 days of Madhya Pradesh, 26 Nov 2024 to 28 Nov 2026, 1,121,653 rows, 0 gaps)
 - [x] Step 4: raw layer loaded into Postgres (raw.agmarknet_prices, 1,121,653 rows, matches ledger)
 - [x] Step 5-6a: dbt project + staging model (typed columns, zeros to NULL, quality flags)
+- [x] Step 5-6: Analytics Engineer layer: staging, dim_commodity, dim_market, dim_date,
+      fct_daily_prices, fct_commodity_day, dim_commodity_series (34 data tests, all passing)

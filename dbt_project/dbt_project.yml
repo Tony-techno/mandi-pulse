@@ -25,3 +25,5 @@ vars:
   source_change_date: '2025-11-01'
   min_markets_for_metric: 5
   min_days_for_modeling: 500
+  tier_smooth_max_jump_share: 0.02
+  tier_moderate_max_jump_share: 0.10

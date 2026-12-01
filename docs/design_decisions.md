@@ -59,3 +59,19 @@
 17. The commodity named "buttery" (code 416) has 11,160 rows in 166 markets with stable
     prices. It behaves like real data, but I could not identify the product from this data,
     so its name is unverified.
+
+## Fixed-panel test and quality tiers (1 Dec 2026)
+18. Recomputing the 18 modelable series on a fixed panel of markets (present on 40%+ of days)
+    barely changed the jumpy ones: Onion 127 to 122 jumps above 20%, Garlic 70 to 74,
+    Coriander 166 to 108, Paddy 70 to 39. The staples stayed smooth. So the market mix explains
+    little of the volatility in Onion and Garlic. Whether that volatility is real or entry
+    error cannot be settled from this data (no quantities, no lot ids, no second price
+    source). We did not rebuild the metric around a panel. The 40% panel threshold was not varied.
+19. Cotton's 96-day gap is seasonal (about 3 reliable days in June, none in July and August,
+    in both years), not missing data.
+20. dim_commodity_series carries a quality_tier from the share of consecutive-day moves above
+    20%: smooth (2% or less), moderate (up to 10%), volatile (above 10%), insufficient
+    (fewer than 100 day pairs). The thresholds are variables and the 2% cutoff is arbitrary
+    (Green Peas is at 2.02%). The tier describes the reference series only.
+    Result: 13 smooth, 1 moderate, 4 volatile among the 18 modelable series. 137 of 179
+    commodities are insufficient.
