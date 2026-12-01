@@ -29,3 +29,4 @@ so Silo replaces it with the same ports and environment variables.
 - [x] Step 5-6a: dbt project + staging model (typed columns, zeros to NULL, quality flags)
 - [x] Step 5-6: Analytics Engineer layer: staging, dim_commodity, dim_market, dim_date,
       fct_daily_prices, fct_commodity_day, dim_commodity_series (34 data tests, all passing)
+- [x] Step 7: full rebuild of staging and marts from raw is reproducible (4 models, identical checksums, 41 of 41 dbt steps pass)
