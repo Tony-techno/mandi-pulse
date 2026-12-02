@@ -83,3 +83,7 @@
 22. Metabase connects as metabase_ro: SELECT on the marts schema only, read-only sessions,
     no access to raw. Grants are in infra/postgres/migrations/003_readonly_grants.sql and must
     be re-run if the marts schema is ever dropped and recreated.
+23. The out-of-sample persistence test is the dbt model fct_pair_gap_split (tested against
+    fct_market_pair_gaps). It reproduces the scripted result: 1,033 pairs, 40 persistent
+    before 1 Nov 2025, all 40 same direction after, 21 (52.5%) still persistent, median gap
+    ratio 0.86, and 40 of 993 (4.0%) non-persistent pairs becoming persistent.

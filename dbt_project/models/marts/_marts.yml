@@ -83,3 +83,13 @@ models:
         data_tests: [not_null]
       - name: market_b
         data_tests: [not_null]
+
+  - name: fct_pair_gap_split
+    description: "One row per same-district market pair with at least min_shared_days_per_period shared days both before and after source_change_date. Gaps and the share of days market_a was higher are measured separately in each period. persistent_before and persistent_after apply the same rule (gap of at least persistent_min_gap, one market higher on at least persistent_direction_share of days). Used to test whether a persistent gap repeats out of sample."
+    columns:
+      - name: commodity_code
+        data_tests: [not_null]
+      - name: persistent_before
+        data_tests: [not_null]
+      - name: persistent_after
+        data_tests: [not_null]

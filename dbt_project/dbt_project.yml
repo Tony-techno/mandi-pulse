@@ -29,3 +29,5 @@ vars:
   tier_moderate_max_jump_share: 0.10
   min_shared_days_for_pair: 100
   persistent_direction_share: 0.8
+  persistent_min_gap: 0.05
+  min_shared_days_per_period: 50
