@@ -1,0 +1,37 @@
+series,tier,horizon,origins,persist_err_%,range_med_err_%,coverage_%,width_%,pinball_%
+Wheat,smooth,7,420,1.1,1.1,71.9,3.9,0.5
+Wheat,smooth,14,414,1.6,1.7,65.9,5.8,0.8
+Mustard,smooth,7,380,1.7,1.8,78.2,7.0,0.7
+Mustard,smooth,14,376,2.2,2.3,77.7,9.1,1.0
+Soyabean,smooth,7,410,2.9,2.9,70.7,9.5,1.2
+Soyabean,smooth,14,402,4.6,5.0,66.9,15.3,1.9
+Cotton,smooth,7,303,1.7,1.9,80.5,9.5,1.0
+Cotton,smooth,14,293,3.0,3.7,78.8,15.5,1.8
+Paddy(Common),volatile,7,329,6.2,6.4,76.6,34.8,4.5
+Paddy(Common),volatile,14,323,7.8,8.9,75.5,33.3,4.7
+Onion,volatile,7,319,11.6,11.5,76.2,54.3,7.8
+Onion,volatile,14,312,14.6,16.4,72.8,67.8,9.4
+Garlic,volatile,7,308,11.4,11.5,81.5,46.1,5.4
+Garlic,volatile,14,304,12.3,12.4,85.9,61.1,7.5
+Kabuli Chana(Chickpeas-Whi,smooth,7,280,3.4,3.5,74.6,10.8,1.3
+Kabuli Chana(Chickpeas-Whi,smooth,14,284,3.5,3.5,77.5,12.6,1.5
+Maize,smooth,7,407,2.2,2.1,73.2,9.5,1.3
+Maize,smooth,14,399,3.5,3.5,71.4,13.5,1.9
+buttery,smooth,7,249,4.3,4.3,84.7,18.6,1.7
+buttery,smooth,14,259,4.2,4.5,81.9,19.6,1.9
+Coriander(Leaves),volatile,7,286,3.9,3.9,86.4,31.9,8.5
+Coriander(Leaves),volatile,14,281,5.4,5.3,88.6,72.9,8.5
+Red gram/Arhar/Tur(whole),smooth,7,308,3.1,3.3,72.7,11.8,1.5
+Red gram/Arhar/Tur(whole),smooth,14,311,4.0,4.4,70.4,15.5,1.8
+Green Peas,moderate,7,286,4.1,4.2,75.2,14.6,1.7
+Green Peas,moderate,14,282,4.3,4.3,77.7,15.7,1.7
+Bengal Gram(Gram)(Whole),smooth,7,375,1.5,1.5,76.5,5.8,0.6
+Bengal Gram(Gram)(Whole),smooth,14,368,1.9,2.0,75.3,7.7,0.9
+Lentil(Masur)(Whole),smooth,7,302,1.8,1.8,78.1,7.8,1.0
+Lentil(Masur)(Whole),smooth,14,302,2.0,2.1,78.1,8.5,0.9
+Linseed,smooth,7,221,2.2,2.3,74.2,9.6,1.0
+Linseed,smooth,14,230,2.9,3.2,73.9,12.7,1.5
+Black Gram(Urd Beans)(Whol,smooth,7,283,3.2,3.4,79.5,14.2,1.4
+Black Gram(Urd Beans)(Whol,smooth,14,287,4.7,5.1,75.3,15.7,1.7
+Lak(Teora),smooth,7,247,2.2,2.2,75.7,8.3,1.0
+Lak(Teora),smooth,14,255,2.8,3.1,76.1,11.7,1.3
