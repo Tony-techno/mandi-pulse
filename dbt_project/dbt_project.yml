@@ -31,3 +31,4 @@ vars:
   persistent_direction_share: 0.8
   persistent_min_gap: 0.05
   min_shared_days_per_period: 50
+  min_shared_days_per_quarter: 10

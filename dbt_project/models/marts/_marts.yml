@@ -93,3 +93,13 @@ models:
         data_tests: [not_null]
       - name: persistent_after
         data_tests: [not_null]
+
+  - name: fct_pair_gap_quarterly
+    description: "One row per same-district market pair and calendar quarter, for the smooth modelable reference series, with the same filters as fct_market_pair_gaps. median_gap_pct is the median daily difference as a fraction of market_b's price. enough_days marks quarters with at least min_shared_days_per_quarter shared days. Quarter days add up to common_days in fct_market_pair_gaps (tested)."
+    columns:
+      - name: commodity_code
+        data_tests: [not_null]
+      - name: quarter_start
+        data_tests: [not_null]
+      - name: days
+        data_tests: [not_null]

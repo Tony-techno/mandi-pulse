@@ -87,3 +87,7 @@
     fct_market_pair_gaps). It reproduces the scripted result: 1,033 pairs, 40 persistent
     before 1 Nov 2025, all 40 same direction after, 21 (52.5%) still persistent, median gap
     ratio 0.86, and 40 of 993 (4.0%) non-persistent pairs becoming persistent.
+24. fct_pair_gap_quarterly splits each pair's gap by calendar quarter (20,638 rows, 4,111
+    pairs). A reconciliation test checks that quarter days add up to common_days in
+    fct_market_pair_gaps. The Dewas vs Khategaon maize series (nine quarters, gap 7.1% to
+    13.6%, Dewas higher on 77% to 94% of days) matches the memo.
