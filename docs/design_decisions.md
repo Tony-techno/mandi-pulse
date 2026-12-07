@@ -91,3 +91,21 @@
     pairs). A reconciliation test checks that quarter days add up to common_days in
     fct_market_pair_gaps. The Dewas vs Khategaon maize series (nine quarters, gap 7.1% to
     13.6%, Dewas higher on 77% to 94% of days) matches the memo.
+
+## Forecast backtest (7 Dec 2026)
+25. Task fixed before any model was scored: the 18 modelable reference series, a 10/50/90
+    range at 7 and 14 days, baselines of persistence and an empirical past-change range,
+    rolling origins (about 5,600 per horizon), retraining every 30 days on rows whose
+    target was already known at that date.
+26. A pooled quantile gradient-boosted model on price-history features beat the empirical
+    range baseline on pinball loss in 17 of 18 series at 7 days and 16 of 18 at 14 days
+    (median ratio 0.97 and 0.96), which passed the pre-set rule (12 of 18 and smooth-tier
+    coverage closer to 80%: 79.2 vs 75.7 and 77.2 vs 75.3). The gain is concentrated in
+    the volatile series (Coriander 8.5 to 6.6, Onion 7.8 to 6.8, Paddy 4.5 to 3.9 at 7 days).
+    For staples the loss is about equal (Wheat 0.5 vs 0.5).
+27. Adding calendar month and market count did not help (better in 15 of 18 at 7 days and
+    9 of 18 at 14 days, smooth-tier coverage 71.5 at 14 days). Not adopted.
+28. Caveats: volatile-tier coverage is below 80% for the model (74.8 and 71.3, baseline
+    79.0 and 80.7). Per-series coverage differences of several points are within noise
+    (rough estimate, not computed). Whether the model beats a simple volatility-scaled
+    range is untested.
