@@ -33,3 +33,4 @@ so Silo replaces it with the same ports and environment variables.
 - [x] Step 8: Data Analyst: same-district price gap analysis and decision memo (queries in scripts/sql)
 - [x] Step 9a-c: Metabase running (1.5 GB cap), read-only user, fct_market_pair_gaps model reproduces memo numbers
 - [x] Step 9: Data Analyst: memo (Claude doc), Metabase dashboard with 4 cards, queries in analysis/dashboard_queries
+- [x] Step 10-12: Data Scientist: 7 and 14 day price ranges, rolling backtest, GBM vs volatility-scaled baseline (the simple method wins under the pre-set rule)

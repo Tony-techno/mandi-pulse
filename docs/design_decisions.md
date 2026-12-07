@@ -109,3 +109,18 @@
     79.0 and 80.7). Per-series coverage differences of several points are within noise
     (rough estimate, not computed). Whether the model beats a simple volatility-scaled
     range is untested.
+
+## Volatility-scaled range vs the GBM (7 Dec 2026)
+29. A range with no ML (10/50/90 percentile of past standardized 7- and 14-day changes,
+    multiplied by each series' recent volatility) was tested on the same origins, blocks and
+    training rows. It beat the old fixed-window baseline in 13 of 18 series at 7 days and 12 of 18
+    at 14 days, with the best coverage (smooth 78.9 and 79.6, volatile 79.9 and 80.9).
+30. Pre-set rule for keeping the GBM: beats the volatility-scaled range in 12+ of 18 series at
+    both horizons with a median pinball ratio below 0.97. Result: 11 of 18 with ratio 0.977 at 7
+    days, 12 of 18 with 0.975 at 14 days. Not met. Its volatile-tier coverage (74.8 and 71.3) is
+    also below the volatility-scaled range (79.9 and 80.9). Decision: serve the volatility-scaled
+    range, keep the GBM as a documented alternative. The margin is thin and the thresholds are
+    my choice.
+31. The GBM helps most on Coriander (pinball 8.0 to 6.6 at 7 days), Onion (7.4 to 6.8) and Paddy
+    (4.2 to 3.9), with ranges that are too narrow there. Only one GBM configuration was tried and
+    it was not tuned. Weather and festival features were not tested.
