@@ -124,3 +124,17 @@
 31. The GBM helps most on Coriander (pinball 8.0 to 6.6 at 7 days), Onion (7.4 to 6.8) and Paddy
     (4.2 to 3.9), with ranges that are too narrow there. Only one GBM configuration was tried and
     it was not tuned. Weather and festival features were not tested.
+
+## Tuning the GBM (8 Dec 2026)
+32. Protocol: 24 random settings plus the original were scored on origins before 8 Jun 2026.
+    Selection rule: lowest summed pinball among settings with volatile-tier coverage of 77% to
+    83%. None qualified, so the closest to 80% was taken (depth 2, 100 trees, learning rate 0.03,
+    minimum leaf 20, l2 1.0). It was scored on the later origins (about 2,000 per horizon)
+    against the original GBM and the volatility-scaled range.
+33. Result: the tuned GBM beat the volatility-scaled range in 14 of 18 series at both horizons
+    but failed the pre-set rule on two near misses: 7-day median ratio 0.976 (needed below 0.97)
+    and 14-day volatile coverage 76.7% (needed 77% to 83%). The original GBM also failed.
+    Decision unchanged: serve the volatility-scaled range. It is a near tie.
+34. On the later origins the volatility-scaled range covered 81.3% and 85.6% of volatile
+    outcomes at 7 and 14 days (wider than needed at 14 days). The fair next test is forward:
+    record both forecasts as new prices arrive and score them on outcomes neither has seen.
