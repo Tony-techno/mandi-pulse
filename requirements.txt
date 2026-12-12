@@ -7,3 +7,4 @@ pyarrow
 dbt-core==1.12.7
 dbt-postgres==1.11.0
 scikit-learn==1.9.1
+pytest==9.2.0
