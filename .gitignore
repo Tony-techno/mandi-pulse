@@ -14,3 +14,4 @@ dbt_project/.user.yml
 mlflow.db
 mlartifacts/
 mlruns/
+serving/state/
