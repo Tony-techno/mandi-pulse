@@ -2,6 +2,7 @@ import numpy as np
 import pandas as pd
 
 from ml.features import HORIZONS
+from serving.predict import predict  # noqa: F401
 
 QUANTILES = (0.1, 0.5, 0.9)
 MIN_TRAIN_ROWS = 1000
@@ -21,9 +22,6 @@ def fit(panel, asof):
     return {"asof": asof.date().isoformat(), "quantiles": list(QUANTILES), "horizons": horizons}
 
 
-def predict(model, price, scale, horizon):
-    z = np.array(model["horizons"][str(horizon)]["z"])
-    return np.asarray(price, float)[..., None] * np.exp(np.asarray(scale, float)[..., None] * z)
 
 
 def forecast_at(panel, model, code, date):
