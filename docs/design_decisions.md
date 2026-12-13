@@ -138,3 +138,19 @@
 34. On the later origins the volatility-scaled range covered 81.3% and 85.6% of volatile
     outcomes at 7 and 14 days (wider than needed at 14 days). The fair next test is forward:
     record both forecasts as new prices arrive and score them on outcomes neither has seen.
+
+## Serving (13 Dec 2026)
+35. The forecaster is registered in MLflow (SQLite backend, MLflow 3's recommended local store) as
+    mandi-pulse-forecaster. The first version gets the alias champion; later versions get
+    candidate and are promoted by hand. The model is six fitted numbers, so the registry holds a
+    JSON file, with the commit that produced it logged on the run.
+36. The API answers from two files: the exported champion model and a snapshot of each series'
+    latest price and volatility. It returns the price's age and a stale flag (older than 3 days),
+    counts forecast dates from the price date, and flags volatile series. It runs in a 290 MB
+    container as a non-root user with a read-only filesystem and a 256 MB limit. Only the three
+    direct dependencies are pinned, and the base image is pinned by tag, not digest.
+37. No streaming layer (Kafka or similar). The source is a daily batch API, so a stream would
+    add moving parts without a use. Ingestion is daily batch with a ledger, a freshness check
+    and a loader.
+38. The first catch-up (29 Nov to 12 Dec) was run by hand, after the data had gone 15 days
+    without refresh because no scheduler existed. Automation follows.
