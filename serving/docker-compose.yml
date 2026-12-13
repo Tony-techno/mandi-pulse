@@ -1,0 +1,18 @@
+services:
+  forecaster:
+    build:
+      context: ..
+      dockerfile: serving/Dockerfile
+    image: mandi-pulse-forecaster:local
+    container_name: mandi_forecaster
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./state:/app/state:ro
+    environment:
+      STALE_AFTER_DAYS: "3"
+    mem_limit: 256m
+    read_only: true
+    tmpfs:
+      - /tmp
+    restart: unless-stopped

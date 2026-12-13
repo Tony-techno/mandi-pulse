@@ -1,0 +1,5 @@
+*
+!serving/__init__.py
+!serving/api.py
+!serving/predict.py
+!serving/requirements.txt
