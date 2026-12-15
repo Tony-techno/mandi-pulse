@@ -9,31 +9,38 @@ from dotenv import load_dotenv
 load_dotenv()
 PY = sys.executable
 DBT = os.path.join(os.path.dirname(PY), "dbt")
+SLEEP_NOTE_SECONDS = 120
 STEPS = [
-    ("ingest", [PY, "-m", "pipeline.ingest_new"], None),
-    ("load_raw", [PY, "-m", "ingestion.load_raw"], None),
-    ("freshness", [PY, "-m", "ingestion.freshness"], None),
-    ("dbt_build", [DBT, "build", "--profiles-dir", "."], "dbt_project"),
-    ("extract_series", [PY, "ml/extract_series.py"], None),
-    ("export_champion", [PY, "-m", "serving.export_champion"], None),
-    ("refresh_inputs", [PY, "-m", "serving.refresh_inputs"], None),
-    ("tests", [PY, "-m", "pytest", "serving", "pipeline", "-q"], None),
-    ("forecast_log", [PY, "-m", "pipeline.forecast_log"], None),
-    ("restart_api", ["docker", "compose", "-f", "serving/docker-compose.yml", "restart", "forecaster"], None),
+    ("ingest", [PY, "-m", "pipeline.ingest_new"], None, 900),
+    ("load_raw", [PY, "-m", "ingestion.load_raw"], None, 600),
+    ("freshness", [PY, "-m", "ingestion.freshness"], None, 120),
+    ("dbt_build", [DBT, "build", "--profiles-dir", "."], "dbt_project", 900),
+    ("extract_series", [PY, "ml/extract_series.py"], None, 300),
+    ("export_champion", [PY, "-m", "serving.export_champion"], None, 180),
+    ("refresh_inputs", [PY, "-m", "serving.refresh_inputs"], None, 180),
+    ("tests", [PY, "-m", "pytest", "serving", "pipeline", "-q"], None, 300),
+    ("forecast_log", [PY, "-m", "pipeline.forecast_log"], None, 300),
+    ("restart_api", ["docker", "compose", "-f", "serving/docker-compose.yml", "restart", "forecaster"], None, 180),
 ]
 
 
-def run_step(cmd, cwd=None):
-    t = time.time()
-    p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
-    return p.returncode, time.time() - t, (p.stdout + p.stderr)[-1500:]
+def run_step(cmd, cwd=None, timeout=None):
+    wall, mono = time.time(), time.monotonic()
+    try:
+        p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout)
+        code, out = p.returncode, p.stdout + p.stderr
+    except subprocess.TimeoutExpired:
+        code, out = 124, f"timed out after {timeout}s"
+    return code, time.time() - wall, time.monotonic() - mono, out[-1500:]
 
 
 def run_all(steps, record):
-    for name, cmd, cwd in steps:
-        code, secs, tail = run_step(cmd, cwd)
-        record(name, "ok" if code == 0 else "failed", secs, tail)
-        print(f"{'OK  ' if code == 0 else 'FAIL'} {name} ({secs:.0f}s)", flush=True)
+    for name, cmd, cwd, timeout in steps:
+        code, wall, mono, tail = run_step(cmd, cwd, timeout)
+        record(name, "ok" if code == 0 else "failed", wall, mono, tail)
+        print(f"{'OK  ' if code == 0 else 'FAIL'} {name} ({wall:.0f}s wall, {mono:.0f}s monotonic)", flush=True)
+        if wall - mono > SLEEP_NOTE_SECONDS:
+            print(f"     note: wall clock ran {wall - mono:.0f}s ahead of the monotonic clock (machine probably slept)")
         if code != 0:
             print(tail)
             return False
@@ -41,16 +48,16 @@ def run_all(steps, record):
 
 
 def db_recorder(run_id):
-    def record(step, status, secs, tail):
+    def record(step, status, wall, mono, tail):
         try:
             from ingestion.db import connect
 
             conn = connect()
             with conn, conn.cursor() as cur:
                 cur.execute(
-                    "INSERT INTO ops.pipeline_run (run_id, step, status, seconds, output_tail) "
-                    "VALUES (%s,%s,%s,%s,%s)",
-                    (run_id, step, status, round(secs, 1), tail),
+                    "INSERT INTO ops.pipeline_run (run_id, step, status, seconds, monotonic_seconds, output_tail) "
+                    "VALUES (%s,%s,%s,%s,%s,%s)",
+                    (run_id, step, status, round(wall, 1), round(mono, 1), tail),
                 )
             conn.close()
         except Exception as e:
