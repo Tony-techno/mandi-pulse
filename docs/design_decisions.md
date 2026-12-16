@@ -165,3 +165,10 @@
 40. The runner fails any step that exceeds its time limit (15 min for dbt) and records wall
     and monotonic time. The monotonic clock may not detect sleep under WSL2, because both clocks
     run inside the VM. lock_timeout is 60 s for the pipeline role (migration 007).
+41. Correction to item 39: Windows' power log shows the laptop awake during both stalls
+    (13 Dec 12:07-18:46 IST and 15 Dec 09:34-15:26 IST, no sleep events overlap). Modern Standby is
+    not supported by this firmware and no standby events exist. The sleep suspicion is withdrawn
+    and the cause is unknown. A held read transaction would explain the 15 Dec renames, but not
+    the 13 Dec table creation. With lock_timeout at 60 s, a lock wait now fails fast, so a hang
+    without that error is not a lock. On a step timeout the runner records the non-idle Postgres
+    sessions with their blockers and the WSL-vs-Windows clock difference.

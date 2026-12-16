@@ -24,14 +24,40 @@ STEPS = [
 ]
 
 
+def diagnostics():
+    parts = []
+    try:
+        from ingestion.db import connect
+
+        conn = connect()
+        with conn, conn.cursor() as cur:
+            cur.execute(
+                "select pid, state, wait_event_type, wait_event, now() - query_start, pg_blocking_pids(pid), "
+                "left(query, 70) from pg_stat_activity where datname = 'mandi' "
+                "and pid <> pg_backend_pid() and state <> 'idle'"
+            )
+            for r in cur.fetchall():
+                parts.append("pg: " + " | ".join(str(x) for x in r))
+        conn.close()
+    except Exception as e:
+        parts.append(f"pg diagnostics failed: {e}")
+    try:
+        out = subprocess.run(["powershell.exe", "-NoProfile", "-Command", "[DateTimeOffset]::UtcNow.ToUnixTimeSeconds()"],
+                             capture_output=True, text=True, timeout=20).stdout.strip()
+        parts.append(f"clock: WSL minus Windows = {int(time.time()) - int(out)} s")
+    except Exception as e:
+        parts.append(f"clock check failed: {e}")
+    return "\n".join(parts)
+
+
 def run_step(cmd, cwd=None, timeout=None):
     wall, mono = time.time(), time.monotonic()
     try:
         p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout)
         code, out = p.returncode, p.stdout + p.stderr
     except subprocess.TimeoutExpired:
-        code, out = 124, f"timed out after {timeout}s"
-    return code, time.time() - wall, time.monotonic() - mono, out[-1500:]
+        code, out = 124, f"timed out after {timeout}s\n" + diagnostics()
+    return code, time.time() - wall, time.monotonic() - mono, out[-3000:]
 
 
 def run_all(steps, record):

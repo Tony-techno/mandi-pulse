@@ -27,3 +27,9 @@ def test_a_timeout_is_a_failure():
     steps = [("slow", [PY, "-c", "import time; time.sleep(10)"], None, 1)]
     ok = run_all(steps, lambda name, status, wall, mono, tail: seen.append((status, tail)))
     assert ok is False and seen[0][0] == "failed" and "timed out" in seen[0][1]
+
+
+def test_diagnostics_never_raises():
+    from pipeline.daily import diagnostics
+
+    assert isinstance(diagnostics(), str)

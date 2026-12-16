@@ -15,6 +15,7 @@ def connect():
         user=os.getenv("POSTGRES_USER"),
         password=os.getenv("POSTGRES_PASSWORD"),
         dbname=os.getenv("POSTGRES_DB"),
+        connect_timeout=10,
     )
 
 
