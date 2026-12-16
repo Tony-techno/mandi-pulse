@@ -154,3 +154,14 @@
     and a loader.
 38. The first catch-up (29 Nov to 12 Dec) was run by hand, after the data had gone 15 days
     without refresh because no scheduler existed. Automation follows.
+
+## Pipeline stalls (16 Dec 2026)
+39. Two dbt runs (13 and 15 Dec) each sat for hours inside one statement: a table creation on
+    fct_pair_gap_split (399.5 min), and two table renames (about 352 min, ending together). A
+    held read transaction does block a rename (tested on purpose, 60 s lock timeout then
+    failed the build). But the 13 Dec statement had no obvious lock to wait on, and both
+    stalls ended close to when the laptop owner returned, so Windows sleep is suspected. The
+    cause was not confirmed when this was written.
+40. The runner fails any step that exceeds its time limit (15 min for dbt) and records wall
+    and monotonic time. The monotonic clock may not detect sleep under WSL2, because both clocks
+    run inside the VM. lock_timeout is 60 s for the pipeline role (migration 007).
