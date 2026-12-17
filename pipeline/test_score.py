@@ -9,7 +9,8 @@ def test_hand_computed_pinball_and_coverage():
                        "origin_date": pd.Timestamp("2026-12-01"), "p0": 100.0, "y": 105.0,
                        "p10": 90.0, "p50": 100.0, "p90": 110.0}])
     r = per_series(m).iloc[0]
-    assert r["pinball"] == pytest.approx(1.5667, rel=1e-3)
+    # by hand: q10 loss 1.5, q50 loss 2.5, q90 loss 0.5; mean 1.5, as a percent of the price of 100
+    assert r["pinball"] == pytest.approx(1.5, rel=1e-9)
     assert r["coverage"] == 100.0
 
 
