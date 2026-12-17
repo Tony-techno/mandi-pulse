@@ -57,3 +57,9 @@ def test_insert_is_idempotent_and_rolls_back():
     finally:
         conn.rollback()
         conn.close()
+
+
+@needs_state
+def test_gbm_rows_use_the_champion_fit_date(built):
+    champion_asof = json.loads(MODEL_PATH.read_text())["asof"]
+    assert {r[1] for r in built[0] if r[0] == "gbm_tuned"} == {f"gbm fit as of {champion_asof}"}

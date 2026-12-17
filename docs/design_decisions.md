@@ -184,3 +184,11 @@
 43. Known asymmetry: the logged volatility-scaled rows use the registered champion (fitted 28 Nov,
     quantiles fixed), while the GBM is refit every day. That favours the GBM. A scheduled refit
     and promotion of the champion (planned) should remove it before the evaluation.
+44. Alignment (17 Dec 2026), resolving item 43: the logged GBM is fit as of the champion's
+    date, not refit daily, so both methods share training data and change together when the
+    champion is promoted (the backtest refit both every 30 days). GBM rows logged for origins
+    12 to 16 Dec used a daily refit and are excluded from the rule: only origins from 17 Dec
+    count (RULE_FROM_ORIGIN). Earliest verdict is about late February 2027 (my estimate).
+45. Monitor levels (provisional, from history): warn above 30% outside the fitted range, alert
+    above 38% or below 8% (20% expected). On 24 months of history (mostly in-sample) these would
+    have fired in 4 of 48 month-horizon cells. Left unchanged.

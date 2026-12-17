@@ -44,3 +44,11 @@ def test_verdict_rule():
     assert verdict(make_ps(0.95, vol_cov=70), 60)["pass"] is False
     v = verdict(make_ps(0.95), 10)
     assert v["ready"] is False and v["pass"] is False
+
+
+def test_rule_rows_start_at_the_aligned_origin():
+    from pipeline.score_forecasts import RULE_FROM_ORIGIN, rule_rows
+
+    m = pd.DataFrame({"origin_date": pd.to_datetime(["2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18"])})
+    assert list(rule_rows(m)["origin_date"]) == list(pd.to_datetime(["2026-12-17", "2026-12-18"]))
+    assert RULE_FROM_ORIGIN == pd.Timestamp("2026-12-17")

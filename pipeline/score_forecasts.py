@@ -9,6 +9,7 @@ MIN_WINS = 12
 MAX_RATIO = 0.97
 COV_LOW, COV_HIGH = 77.0, 83.0
 SERIES_FILE = "data/series_daily.parquet"
+RULE_FROM_ORIGIN = pd.Timestamp("2026-12-17")
 
 
 def load_forecasts():
@@ -52,6 +53,11 @@ def per_series(m):
     return pd.DataFrame(rows)
 
 
+def rule_rows(m):
+    """Only origins forecast with both methods refit on the same date count towards the rule."""
+    return m[m["origin_date"] >= RULE_FROM_ORIGIN]
+
+
 def verdict(ps, span_days):
     out = {"span_days": span_days, "ready": span_days >= MIN_SPAN_DAYS, "horizons": {}}
     ok_all = True
@@ -85,8 +91,12 @@ def main():
     t = ps.groupby(["method", "h", "tier"]).agg(series=("code", "nunique"), origins=("origins", "sum"),
                                                 pinball=("pinball", "median"), coverage=("coverage", "median"))
     print(t.round(2).to_string())
-    span = int((m["origin_date"].max() - m["origin_date"].min()).days)
-    v = verdict(ps, span)
+    mr = rule_rows(m)
+    if mr.empty:
+        print(f"\nNo scored origins from {RULE_FROM_ORIGIN.date()} (the aligned-refit start) yet. No verdict.")
+        return
+    span = int((mr["origin_date"].max() - mr["origin_date"].min()).days)
+    v = verdict(per_series(mr), span)
     if not v["ready"]:
         print(f"\nNOT READY: scored origins span {span} days, the pre-registered rule needs {MIN_SPAN_DAYS}. No verdict.")
     else:

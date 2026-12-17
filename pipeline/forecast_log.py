@@ -31,14 +31,15 @@ def build_rows(panel, champion):
     fresh = latest[(asof - latest["date"]).dt.days <= STALE_DAYS]
     skipped = sorted(set(latest["name"]) - set(fresh["name"]))
     ref = f"{champion['registry']['name']} v{champion['registry']['version']}"
+    fit_asof = pd.Timestamp(champion["asof"])
     rows = []
     for h in HORIZONS:
-        train = panel[(panel["date"] + pd.Timedelta(days=h) <= asof) & panel[f"y{h}"].notna()]
+        train = panel[(panel["date"] + pd.Timedelta(days=h) <= fit_asof) & panel[f"y{h}"].notna()]
         z = gbm_fit_predict(train, fresh, h, TUNED)
         gbm = fresh["price"].to_numpy(float)[:, None] * np.exp(fresh["scale"].to_numpy(float)[:, None] * z)
         for i, r in enumerate(fresh.itertuples()):
             vol = predict(champion, r.price, r.scale, h)
-            both = (("volatility_scaled", ref, vol), ("gbm_tuned", f"gbm fit as of {asof.date()}", gbm[i]))
+            both = (("volatility_scaled", ref, vol), ("gbm_tuned", f"gbm fit as of {fit_asof.date()}", gbm[i]))
             for method, model_ref, q in both:
                 rows.append((method, model_ref, str(r.code), r.name, r.tier, r.date.date(), h,
                              (r.date + pd.Timedelta(days=h)).date(), float(r.price),
