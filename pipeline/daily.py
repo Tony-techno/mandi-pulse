@@ -20,6 +20,7 @@ STEPS = [
     ("refresh_inputs", [PY, "-m", "serving.refresh_inputs"], None, 180),
     ("tests", [PY, "-m", "pytest", "serving", "pipeline", "-q"], None, 300),
     ("forecast_log", [PY, "-m", "pipeline.forecast_log"], None, 300),
+    ("monitor", [PY, "-m", "pipeline.monitor"], None, 180),
     ("restart_api", ["docker", "compose", "-f", "serving/docker-compose.yml", "restart", "forecaster"], None, 180),
 ]
 
