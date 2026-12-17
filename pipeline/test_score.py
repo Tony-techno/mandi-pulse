@@ -1,0 +1,45 @@
+import pandas as pd
+import pytest
+
+from pipeline.score_forecasts import load_outcomes, matured, per_series, verdict
+
+
+def test_hand_computed_pinball_and_coverage():
+    m = pd.DataFrame([{"method": "volatility_scaled", "h": 7, "code": "1", "name": "W", "tier": "smooth",
+                       "origin_date": pd.Timestamp("2026-12-01"), "p0": 100.0, "y": 105.0,
+                       "p10": 90.0, "p50": 100.0, "p90": 110.0}])
+    r = per_series(m).iloc[0]
+    assert r["pinball"] == pytest.approx(1.5667, rel=1e-3)
+    assert r["coverage"] == 100.0
+
+
+def test_only_matured_forecasts_with_outcomes_are_scored():
+    fc = pd.DataFrame({"code": ["1", "1"], "target_date": pd.to_datetime(["2026-12-08", "2026-12-15"])})
+    out = pd.DataFrame({"code": ["1"], "target_date": pd.to_datetime(["2026-12-08"]), "y": [100.0]})
+    assert len(matured(fc, out)) == 1
+
+
+def test_unreliable_outcomes_are_dropped(tmp_path):
+    p = tmp_path / "s.parquet"
+    pd.DataFrame({"commodity_code": ["1", "1"], "date": pd.to_datetime(["2026-12-01", "2026-12-02"]),
+                  "price": [10.0, 11.0], "is_reliable": [True, False]}).to_parquet(p)
+    assert len(load_outcomes(p)) == 1
+
+
+def make_ps(ratio, vol_cov=80.0):
+    rows = []
+    for h in (7, 14):
+        for i in range(18):
+            tier = "volatile" if i < 4 else "smooth"
+            base = {"h": h, "code": str(i), "name": f"s{i}", "tier": tier, "origins": 50}
+            rows.append({**base, "method": "volatility_scaled", "pinball": 1.0, "coverage": 80.0})
+            rows.append({**base, "method": "gbm_tuned", "pinball": ratio, "coverage": vol_cov})
+    return pd.DataFrame(rows)
+
+
+def test_verdict_rule():
+    assert verdict(make_ps(0.95), 60)["pass"] is True
+    assert verdict(make_ps(0.99), 60)["pass"] is False
+    assert verdict(make_ps(0.95, vol_cov=70), 60)["pass"] is False
+    v = verdict(make_ps(0.95), 10)
+    assert v["ready"] is False and v["pass"] is False

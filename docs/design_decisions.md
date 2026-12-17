@@ -172,3 +172,15 @@
     the 13 Dec table creation. With lock_timeout at 60 s, a lock wait now fails fast, so a hang
     without that error is not a lock. On a step timeout the runner records the non-idle Postgres
     sessions with their blockers and the WSL-vs-Windows clock difference.
+
+## Forward test, pre-registered 17 Dec 2026
+42. The daily job logs both methods' forecasts (ops.forecast_log, from origin 12 Dec 2026). They
+    are scored against the reliable price on the target date, using the backtest's own metric
+    code. The tuned GBM replaces the volatility-scaled range only if, once the scored origins
+    span at least 56 days, it passes the same rule as before at both horizons: lower pinball
+    loss in 12 or more of 18 series, median loss ratio below 0.97, and volatile-tier coverage of
+    77% to 83%. The rule is evaluated once, not repeatedly. If it is not met, the volatility-
+    scaled range stays.
+43. Known asymmetry: the logged volatility-scaled rows use the registered champion (fitted 28 Nov,
+    quantiles fixed), while the GBM is refit every day. That favours the GBM. A scheduled refit
+    and promotion of the champion (planned) should remove it before the evaluation.
