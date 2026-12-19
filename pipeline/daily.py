@@ -10,11 +10,12 @@ load_dotenv()
 PY = sys.executable
 DBT = os.path.join(os.path.dirname(PY), "dbt")
 SLEEP_NOTE_SECONDS = 120
+NONFATAL = {"dbt_pairs"}
 STEPS = [
     ("ingest", [PY, "-m", "pipeline.ingest_new"], None, 900),
     ("load_raw", [PY, "-m", "ingestion.load_raw"], None, 600),
     ("freshness", [PY, "-m", "ingestion.freshness"], None, 120),
-    ("dbt_build", [DBT, "build", "--profiles-dir", "."], "dbt_project", 900),
+    ("dbt_build", [DBT, "build", "--profiles-dir", ".", "--exclude", "fct_market_pair_gaps+", "fct_pair_gap_split+", "fct_pair_gap_quarterly+"], "dbt_project", 900),
     ("extract_series", [PY, "ml/extract_series.py"], None, 300),
     ("export_champion", [PY, "-m", "serving.export_champion"], None, 180),
     ("refresh_inputs", [PY, "-m", "serving.refresh_inputs"], None, 180),
@@ -22,6 +23,7 @@ STEPS = [
     ("forecast_log", [PY, "-m", "pipeline.forecast_log"], None, 300),
     ("monitor", [PY, "-m", "pipeline.monitor"], None, 180),
     ("restart_api", ["docker", "compose", "-f", "serving/docker-compose.yml", "restart", "forecaster"], None, 180),
+    ("dbt_pairs", [DBT, "build", "--profiles-dir", ".", "--select", "fct_market_pair_gaps+", "fct_pair_gap_split+", "fct_pair_gap_quarterly+"], "dbt_project", 300),
 ]
 
 
@@ -51,13 +53,28 @@ def diagnostics():
     return "\n".join(parts)
 
 
+def cancel_dbt_queries():
+    try:
+        from ingestion.db import connect
+
+        conn = connect()
+        with conn, conn.cursor() as cur:
+            cur.execute("select pg_cancel_backend(pid) from pg_stat_activity where datname = 'mandi' "
+                        "and application_name = 'dbt' and pid <> pg_backend_pid()")
+            n = len(cur.fetchall())
+        conn.close()
+        return f"cancelled {n} dbt statement(s)"
+    except Exception as e:
+        return f"cancel failed: {e}"
+
+
 def run_step(cmd, cwd=None, timeout=None):
     wall, mono = time.time(), time.monotonic()
     try:
         p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout)
         code, out = p.returncode, p.stdout + p.stderr
     except subprocess.TimeoutExpired:
-        code, out = 124, f"timed out after {timeout}s\n" + diagnostics()
+        code, out = 124, f"timed out after {timeout}s\n" + diagnostics() + "\n" + cancel_dbt_queries()
     return code, time.time() - wall, time.monotonic() - mono, out[-3000:]
 
 
@@ -70,6 +87,9 @@ def run_all(steps, record):
             print(f"     note: wall clock ran {wall - mono:.0f}s ahead of the monotonic clock (machine probably slept)")
         if code != 0:
             print(tail)
+            if name in NONFATAL:
+                print(f"     note: {name} is non-fatal, continuing")
+                continue
             return False
     return True
 
