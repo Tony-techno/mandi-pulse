@@ -192,3 +192,17 @@
 45. Monitor levels (provisional, from history): warn above 30% outside the fitted range, alert
     above 38% or below 8% (20% expected). On 24 months of history (mostly in-sample) these would
     have fired in 4 of 48 month-horizon cells. Left unchanged.
+
+## Stalls, evidence so far (19 Dec 2026)
+46. Four stalls, all in the models that join each market pair to itself: fct_pair_gap_split (13 Dec,
+    399 min), fct_market_pair_gaps and fct_pair_gap_quarterly (18 Dec, 5 h, active with no wait
+    event, about one core each), and fct_pair_gap_split again (19 Dec, cancelled at 10 min by the
+    new statement_timeout). The 15 Dec two-table rename wait is unexplained and may be a
+    consequence of an orphaned 14 Dec query (untested). Ruled out for the cases examined: sleep (Windows
+    power log), clock drift (0 s), memory pressure, power mode, and a lock wait (blocked_by empty).
+    Missing statistics slowed the query from 9 s to 53 s on a copy but no run reproduced hours. Cause unknown.
+47. Containment: the three pair models and their tests moved out of the daily build into a last
+    non-fatal step (dbt_pairs, 5 min limit). statement_timeout = 10 min for the pipeline role
+    (migration 009). On any step timeout the runner cancels leftover dbt statements in Postgres.
+    The wrapper skips a start if a run succeeded in the last 6 hours, and waits up to 3 min
+    for Docker. Wake, logon and 09:00 triggers are registered; the wake trigger is untested.

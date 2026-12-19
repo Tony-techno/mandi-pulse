@@ -59,7 +59,7 @@ A full rebuild of the staging and marts schemas from the raw table reproduces id
 - One state, about two years, 18 series with enough history. Volatile series (Coriander, Onion, Garlic, Paddy) get very wide ranges, and the API flags them.
 - Backtest samples are small and heavily overlapping. Differences of a few tenths of a point between methods are within noise.
 - The forward test has not reached a verdict. The tuned model's rule was set after seeing the first round, which makes it less independent.
-- Twice (13 and 15 Dec) a single dbt statement ran for hours inside the daily job. The cause was not found: sleep was ruled out, and a held lock explains one case but not the other. Guards are in place: step time limits, a 60 s lock timeout, and diagnostics saved on a timeout.
+- Four times (13, 14, 15 and 18-19 Dec) the dbt models that join each market pair to itself ran for hours or stalled. Sleep, clock drift, memory pressure and lock waits were each checked and ruled out for the cases examined. Missing table statistics slow that query about 6x (53 s against 9 s on a copy) but do not explain hours. The cause is unknown. Containment: those models run as a last, non-fatal step, every step has a time limit, Postgres cancels any pipeline statement after 10 minutes, and leftover statements are cancelled on a timeout.
 - The daily job needs the laptop awake and Docker running, and nobody is notified when it fails.
 - Metabase keeps dashboards in a Docker volume that git does not track. The queries are in `analysis/dashboard_queries/`.
 - The serving image pins its three direct dependencies, and the base image by tag, not digest.
