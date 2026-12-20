@@ -4,10 +4,10 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 set -a; . ./.env; set +a
 : "${METABASE_RO_PASSWORD:?set METABASE_RO_PASSWORD (8+ characters) in .env or the environment}"
-PSQL="docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -v ro_password=$METABASE_RO_PASSWORD -U $POSTGRES_USER -d $POSTGRES_DB"
+PSQL=(docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -v "ro_password=$METABASE_RO_PASSWORD" -U "$POSTGRES_USER" -d "$POSTGRES_DB")
 for f in infra/postgres/migrations/*.sql; do
   echo "applying $f"
-  $PSQL < "$f" > /dev/null
+  "${PSQL[@]}" < "$f" > /dev/null
 done
 python - <<'PY'
 from ingestion.storage import BUCKET, s3_client
