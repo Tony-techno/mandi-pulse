@@ -54,6 +54,31 @@ A full rebuild of the staging and marts schemas from the raw table reproduces id
 - A pre-registered forward test: both methods' forecasts are logged before outcomes exist and scored by a fixed rule, with the earliest verdict around late February 2027.
 - Nothing is promoted automatically: a refit lands as `candidate`, and promotion and rollback are explicit commands.
 
+## Quick start
+Run end to end on one Windows laptop with WSL2 Ubuntu 24.04 and Docker Desktop. Each step is marked **tested** (run on that machine) or **untested** (not run in this order or on a clean machine).
+
+You need Docker Desktop with WSL2 integration, Python 3.12, git, and a free API key from data.gov.in (register, then My Account).
+
+1. **Clone and install** (tested on a fresh clone):
+git clone https://github.com/Tony-techno/mandi-pulse.git && cd mandi-pulse
+python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
+cp .env.example .env
+Edit `.env`: choose passwords, paste `DATA_GOV_API_KEY`, and set `METABASE_RO_PASSWORD`.
+2. **Start Postgres, the object store and Metabase** (tested): `docker compose up -d`
+3. **Create schemas, tables, the read-only role and buckets** (migrations tested on a blank database, twice; the script tested on an existing stack): `bash scripts/setup.sh`
+4. **Pull history** (tested in chunks; about 40 minutes for two years; resumable):python -m ingestion.run_backfill 2024-11-26 $(date -d yesterday +%F)
+python -m ingestion.load_raw
+5. **Build the models** (tested): `cd dbt_project && set -a && . ../.env && set +a && dbt build --profiles-dir . && cd ..`
+6. **Fit, register and serve the forecaster** (each command tested; this sequence from an empty state is untested):python ml/extract_series.py && python -m ml.train_register
+python -m serving.export_champion && python -m serving.refresh_inputs
+docker compose -f serving/docker-compose.yml up -d --build
+curl localhost:8000/series
+7. **Run the whole daily chain** (tested, 12 steps): `bash scripts/run_daily.sh`, with the log in `logs/daily.log`.
+8. **Schedule it on Windows** (registered and run through Task Scheduler; the wake trigger is untested): edit the user path and distro name in `scripts/register_task.ps1`, then run it from Windows PowerShell.
+9. **Dashboard** (manual, tested): Metabase at `localhost:3000`, PostgreSQL host `postgres`, database `mandi`, user `metabase_ro`. Recreate the four cards from `analysis/dashboard_queries/`.
+
+Tests: `python -m pytest pipeline serving -q` (33 pass and 13 skip on a clean clone with no data or services).
+
 ## Limits and open questions
 - Prices are assumed to be rupees per quintal. The API does not state a unit.
 - One state, about two years, 18 series with enough history. Volatile series (Coriander, Onion, Garlic, Paddy) get very wide ranges, and the API flags them.
